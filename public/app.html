@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koperasi Mahasiswa</title>
+<style>
+:root{--ink:#000000;--muted:#000000;--line:#CE1126;--bg:#FFFFFF;--panel:#FFFFFF;--brand:#CE1126;--okb:#CE1126;--ok:#FFFFFF;--warnb:#FFFFFF;--warn:#000000;--badb:#CE1126;--bad:#FFFFFF;--infob:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:10px 20px;background:var(--brand);border-bottom:1px solid var(--brand)}
+header strong{font-size:17px;margin-right:8px;color:#FFFFFF}
+header #who{color:#FFFFFF!important}
+nav{display:flex;gap:4px;flex:1}
+nav button{border:0;background:none;padding:8px 12px;border-bottom:3px solid transparent;color:#FFFFFF;font:inherit;cursor:pointer}
+nav button.on{color:#FFFFFF;border-color:#FFFFFF;font-weight:600}
+main{max-width:1120px;margin:0 auto;padding:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+h2{font-size:16px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:600}
+.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+tr.mati td{color:var(--muted)}
+.kosong{color:var(--muted);text-align:center;padding:18px}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input,select,textarea{border:1px solid var(--line);border-radius:4px;padding:7px 9px;background:var(--panel);width:100%}
+input::placeholder,textarea::placeholder{color:#000000;opacity:1}
+textarea{resize:vertical;min-height:64px}
+button{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:6px 12px;cursor:pointer;color:#000000}
+button.utama{background:var(--brand);border-color:var(--brand);color:#FFFFFF}
+body button.utama{color:#FFFFFF}
+header button#keluar{background:#FFFFFF;border-color:#FFFFFF;color:#CE1126}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.baris{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.baris>*{flex:1;min-width:120px}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:2px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid #CE1126}
+.badge.ok{background:var(--okb);color:var(--ok)}.badge.warn{background:var(--warnb);color:var(--warn)}.badge.bad{background:var(--badb);color:var(--bad)}
+.msg{padding:8px 10px;border-radius:4px;margin:8px 0;font-size:14px}
+.msg:empty{display:none}.msg.ok{background:var(--okb);color:var(--ok)}.msg.bad{background:var(--badb);color:var(--bad)}.msg.info{background:var(--infob);color:#000000}
+.qty{width:70px}
+.total{display:flex;justify-content:space-between;font-weight:600;margin:10px 0}
+#v-login{max-width:380px;margin:60px auto}
+.login-intro{text-align:center;margin-bottom:18px}
+.login-intro h1{color:#CE1126;font-size:24px;margin:0 0 6px}
+.login-intro p{color:#000000;margin:0;line-height:1.6}
+#v-login .panel{margin:0}
+dialog{border:1px solid var(--line);border-radius:6px;padding:18px;max-width:760px;width:92%;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(206,17,38,.25);backdrop-filter:blur(1px)}
+#dlg-ai{max-width:440px}
+.ai-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.ai-dialog-header h2{margin:0}
+.ai-close{width:auto!important;padding:4px 9px!important}
+.ai-fab{position:fixed;right:24px;bottom:24px;z-index:20;width:auto!important;height:auto;min-height:64px;border-radius:32px!important;padding:12px 20px!important;background:#CE1126!important;border:2px solid #FFFFFF!important;color:#FFFFFF!important;box-shadow:0 8px 24px rgba(206,17,38,.35);font-weight:700;font-size:15px;white-space:nowrap}
+.ai-fab:hover{filter:brightness(.94)}
+.ai-fab:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px;box-shadow:0 0 0 5px #CE1126}
+.ai-actions{display:flex;gap:8px;margin-top:10px}
+.ai-actions>*{flex:1;margin-top:0!important}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header id="bar" hidden>
+  <strong>👥 Koperasi Mahasiswa</strong>
+  <nav id="tabs">
+    <button data-v="kasir" class="on">Kasir</button><button data-v="barang">Barang</button>
+    <button data-v="transaksi">Transaksi</button><button data-v="hampir">Hampir habis</button>
+  </nav>
+  <span id="who" style="color:var(--muted)"></span><button id="keluar">Keluar</button>
+</header>
+<main>
+<section id="v-login">
+  <div class="login-intro">
+    <h1>👥 Koperasi Mahasiswa</h1>
+    <p>Kelola barang, transaksi penjualan, stok, dan saran belanja koperasi dalam satu aplikasi.</p>
+  </div>
+  <div class="panel login-card">
+    <h2>Masuk</h2>
+    <form id="f-login">
+      <label for="l-u">Nama pengguna</label><input id="l-u" autocomplete="username" required>
+      <label for="l-p" style="margin-top:8px">Kata sandi</label><input id="l-p" type="password" autocomplete="current-password" required>
+      <div id="l-msg" class="msg"></div>
+      <button class="utama" style="width:100%">Masuk</button>
+    </form>
+  </div>
+</section>
+
+<section id="v-kasir" hidden>
+  <div class="grid">
+    <div class="panel">
+      <h2>Cari barang</h2>
+      <div class="baris"><div><label for="k-q">Nama barang</label><input id="k-q" placeholder="mis. pulpen"></div>
+        <div><label for="k-kat">Kategori</label><select id="k-kat"><option value="">Semua kategori</option></select></div></div>
+      <div class="scroll"><table><thead><tr><th>Nama</th><th>Kategori</th><th class="n">Harga</th><th class="n">Stok</th><th>Status</th><th></th></tr></thead><tbody id="k-body"></tbody></table></div>
+    </div>
+    <div>
+      <div class="panel">
+        <h2>Keranjang</h2>
+        <div class="scroll"><table><thead><tr><th>Barang</th><th class="n">Harga</th><th>Jumlah</th><th class="n">Subtotal</th><th></th></tr></thead><tbody id="c-body"></tbody></table></div>
+        <div class="total"><span>Total</span><span id="c-total">Rp0</span></div>
+        <button class="utama" id="c-simpan" style="width:100%">Simpan transaksi</button>
+        <div id="c-msg" class="msg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-barang" hidden>
+  <div class="panel">
+    <h2 id="b-judul">Tambah barang</h2>
+    <form id="f-barang">
+      <input type="hidden" id="b-id">
+      <div class="baris"><div><label for="b-nama">Nama barang</label><input id="b-nama" required maxlength="100"></div>
+        <div><label for="b-kat">Kategori</label><input id="b-kat" required maxlength="50" list="dl-kat"><datalist id="dl-kat"><option>alat tulis</option><option>makanan</option><option>perlengkapan praktikum</option></datalist></div></div>
+      <div class="baris"><div><label for="b-harga">Harga (Rp)</label><input id="b-harga" type="number" min="1" required></div>
+        <div><label for="b-stok">Stok</label><input id="b-stok" type="number" min="0" required></div>
+        <div><label for="b-min">Batas stok minimum</label><input id="b-min" type="number" min="0" required></div></div>
+      <button class="utama">Simpan barang</button> <button type="button" id="b-reset">Kosongkan form</button>
+      <div id="b-msg" class="msg"></div>
+    </form>
+  </div>
+  <div class="panel scroll"><h2>Daftar barang</h2>
+    <table><thead><tr><th>Nama</th><th>Kategori</th><th class="n">Harga</th><th class="n">Stok</th><th class="n">Minimum</th><th>Status</th><th></th></tr></thead><tbody id="b-body"></tbody></table></div>
+</section>
+
+<section id="v-transaksi" hidden>
+  <div class="panel scroll"><h2>Riwayat transaksi</h2><div id="t-msg" class="msg"></div>
+    <table><thead><tr><th>No.</th><th>Waktu</th><th>Kasir</th><th class="n">Total</th><th>Status</th><th></th></tr></thead><tbody id="t-body"></tbody></table></div>
+</section>
+
+<section id="v-hampir" hidden>
+  <div class="panel scroll"><h2>Barang yang perlu dipesan lagi</h2>
+    <table><thead><tr><th>Nama</th><th>Kategori</th><th class="n">Stok</th><th class="n">Minimum</th><th>Status</th></tr></thead><tbody id="h-body"></tbody></table></div>
+</section>
+</main>
+<dialog id="dlg"><div id="dlg-isi"></div><p style="text-align:right"><button id="dlg-tutup">Tutup</button></p></dialog>
+<button class="ai-fab" id="ai-fab" type="button" title="Saran belanja dari AI" aria-label="Buka saran belanja dari AI" hidden>Saran belanja dari AI</button>
+<dialog id="dlg-ai">
+  <div class="ai-dialog-header">
+    <h2>Saran belanja dari AI</h2>
+    <button class="ai-close" id="ai-tutup" type="button" aria-label="Tutup">X</button>
+  </div>
+  <label for="a-keb">Kebutuhan pembeli</label>
+  <textarea id="a-keb" maxlength="300" placeholder="mis. besok praktikum, perlu alat tulis dan masker"></textarea>
+  <label for="a-uang" style="margin-top:8px">Uang pembeli (Rp)</label><input id="a-uang" type="number" min="1">
+  <div class="ai-actions">
+    <button id="a-hapus" type="button">Hapus isi</button>
+    <button class="utama" id="a-kirim" type="button">Minta saran</button>
+  </div>
+  <div id="a-msg" class="msg"></div><div id="a-hasil"></div>
+</dialog>
+
+<script>
+const API='api', $=s=>document.querySelector(s);
+let token=localStorage.getItem('kop_token')||'', cart=[], saran=[], kategoriDimuat=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+const badge=s=>`<span class="badge ${({habis:'bad','hampir habis':'warn',tersedia:'ok',selesai:'ok',dibatalkan:'bad'})[s]||''}">${esc(s)}</span>`;
+const pesan=(sel,t,tipe)=>{const e=$(sel);e.textContent=t||'';e.className='msg '+(tipe||'')};
+const gabungPesan=d=>[d.pesan,...(d.detail||[])].join(' ');
+
+async function api(method,path,body){
+  const r=await fetch(API+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
+  let d={};try{d=await r.json()}catch{d={pesan:'Server tidak mengirim JSON.'}}
+  if(r.status===401&&path!=='/login'&&token)keluarLokal();
+  return {ok:r.ok,status:r.status,d};
+}
+function keluarLokal(){token='';localStorage.removeItem('kop_token');$('#bar').hidden=true;tampil('login')}
+function tampil(v){
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('#ai-fab').hidden=v!=='kasir';
+  ({kasir:muatKatalog,barang:muatBarang,transaksi:muatTransaksi,hampir:muatHampir})[v]?.();
+}
+function masuk(u){$('#bar').hidden=false;$('#who').textContent=u.nama+' ('+u.peran+')';tampil('kasir');renderCart()}
+
+$('#f-login').onsubmit=async e=>{e.preventDefault();
+  const r=await api('POST','/login',{username:$('#l-u').value,password:$('#l-p').value});
+  if(!r.ok)return pesan('#l-msg',r.d.pesan,'bad');
+  token=r.d.token;localStorage.setItem('kop_token',token);$('#l-p').value='';pesan('#l-msg','');masuk(r.d.pengguna)};
+$('#keluar').onclick=async()=>{await api('POST','/logout');keluarLokal()};
+$('#tabs').onclick=e=>{if(e.target.dataset.v)tampil(e.target.dataset.v)};
+$('#dlg-tutup').onclick=()=>$('#dlg').close();
+$('#ai-fab').onclick=()=>$('#dlg-ai').showModal();
+$('#ai-tutup').onclick=()=>$('#dlg-ai').close();
+$('#a-hapus').onclick=()=>{$('#a-keb').value='';$('#a-uang').value='';$('#a-hasil').innerHTML='';pesan('#a-msg','','');$('#a-keb').focus()};
+
+/* ---- Kasir ---- */
+let tunda;
+['#k-q','#k-kat'].forEach(s=>$(s).addEventListener('input',()=>{clearTimeout(tunda);tunda=setTimeout(muatKatalog,250)}));
+async function muatKatalog(){
+  const r=await api('GET','/barang?'+new URLSearchParams({q:$('#k-q').value.trim(),kategori:$('#k-kat').value}));
+  if(!r.ok)return;
+  const list=r.d.data;
+  if(!kategoriDimuat&&!$('#k-q').value&&!$('#k-kat').value){
+    [...new Set(list.map(b=>b.kategori))].sort().forEach(k=>$('#k-kat').insertAdjacentHTML('beforeend',`<option>${esc(k)}</option>`));kategoriDimuat=true}
+  $('#k-body').innerHTML=list.map(b=>`<tr class="${b.bisa_dijual?'':'mati'}"><td>${esc(b.nama)}</td><td>${esc(b.kategori)}</td><td class="n">${rp(b.harga)}</td><td class="n">${b.stok}</td><td>${badge(b.status)}</td>
+    <td><button data-add='${esc(JSON.stringify({id:b.id,nama:b.nama,harga:b.harga,stok:b.stok}))}' ${b.bisa_dijual?'':'disabled'}>Tambah</button></td></tr>`).join('')||'<tr><td colspan="6" class="kosong">Tidak ada barang yang cocok.</td></tr>';
+}
+function renderCart(){
+  $('#c-body').innerHTML=cart.map((c,i)=>`<tr><td>${esc(c.nama)}</td><td class="n">${rp(c.harga)}</td>
+    <td><input class="qty" type="number" min="1" max="${c.stok}" value="${c.jumlah}" data-qty="${i}" aria-label="Jumlah ${esc(c.nama)}"></td>
+    <td class="n">${rp(c.harga*c.jumlah)}</td><td><button data-rm="${i}">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="kosong">Keranjang masih kosong.</td></tr>';
+  $('#c-total').textContent=rp(cart.reduce((s,c)=>s+c.harga*c.jumlah,0));
+}
+function tambahCart(b){const c=cart.find(x=>x.id===b.id);if(c)c.jumlah=Math.min(c.jumlah+1,b.stok);else cart.push({...b,jumlah:1});renderCart()}
+$('#c-simpan').onclick=async()=>{
+  if(!cart.length)return pesan('#c-msg','Keranjang masih kosong.','bad');
+  const r=await api('POST','/transaksi',{items:cart.map(c=>({barang_id:c.id,jumlah:c.jumlah}))});
+  if(r.ok){pesan('#c-msg',`Transaksi #${r.d.data.id} tersimpan. Total ${rp(r.d.data.total)}.`,'ok');cart=[];renderCart();muatKatalog()}
+  else pesan('#c-msg',gabungPesan(r.d),'bad');
+};
+$('#a-kirim').onclick=async()=>{
+  const kebutuhan=$('#a-keb').value.trim(),uang=parseInt($('#a-uang').value,10);
+  if(!kebutuhan||!(uang>0))return pesan('#a-msg','Isi kebutuhan pembeli dan uangnya dulu.','bad');
+  $('#a-hasil').innerHTML='';saran=[];$('#a-kirim').disabled=true;pesan('#a-msg','Menunggu saran dari AI...','info');
+  const r=await api('POST','/ai/saran',{kebutuhan,uang});
+  $('#a-kirim').disabled=false;
+  if(!r.ok)return pesan('#a-msg',r.d.pesan,'bad');
+  pesan('#a-msg',r.d.pesan,'ok');saran=r.d.saran;
+  if(saran.length)$('#a-hasil').innerHTML=`<table><tbody>${saran.map(s=>`<tr><td>${esc(s.nama)} x${s.jumlah}</td><td class="n">${rp(s.subtotal)}</td></tr>`).join('')}</tbody></table>
+    <div class="total"><span>Total saran (sisa ${rp(r.d.sisa_uang)})</span><span>${rp(r.d.total)}</span></div><button id="a-pakai" style="width:100%">Masukkan ke keranjang</button>`;
+};
+
+/* ---- Barang ---- */
+async function muatBarang(){
+  const r=await api('GET','/barang');if(!r.ok)return;
+  $('#b-body').innerHTML=r.d.data.map(b=>`<tr><td>${esc(b.nama)}</td><td>${esc(b.kategori)}</td><td class="n">${rp(b.harga)}</td><td class="n">${b.stok}</td><td class="n">${b.stok_minimum}</td><td>${badge(b.status)}</td>
+    <td style="white-space:nowrap"><button data-edit='${esc(JSON.stringify(b))}'>Ubah</button> <button data-riwayat="${b.id}">Riwayat</button></td></tr>`).join('');
+}
+function kosongkanForm(){$('#f-barang').reset();$('#b-id').value='';$('#b-judul').textContent='Tambah barang';pesan('#b-msg','')}
+$('#b-reset').onclick=kosongkanForm;
+$('#f-barang').onsubmit=async e=>{e.preventDefault();
+  const id=$('#b-id').value,body={nama:$('#b-nama').value,kategori:$('#b-kat').value,harga:+$('#b-harga').value,stok:+$('#b-stok').value,stok_minimum:+$('#b-min').value};
+  const r=await api(id?'PUT':'POST',id?'/barang/'+id:'/barang',body);
+  if(!r.ok)return pesan('#b-msg',gabungPesan(r.d),'bad');
+  kosongkanForm();pesan('#b-msg',r.d.pesan,'ok');kategoriDimuat=false;muatBarang()};
+async function riwayat(id){
+  const r=await api('GET',`/barang/${id}/riwayat`);if(!r.ok)return;
+  $('#dlg-isi').innerHTML=`<h2>Riwayat ${esc(r.d.barang.nama)}</h2><p>Terjual ${r.d.ringkasan.total_terjual}, dibatalkan ${r.d.ringkasan.total_dibatalkan}.</p>
+   <div class="scroll"><table><thead><tr><th>Waktu</th><th class="n">Jumlah</th><th class="n">Harga</th><th>Status</th><th>Kasir</th></tr></thead><tbody>${
+   r.d.data.map(x=>`<tr><td>${esc(x.waktu)}</td><td class="n">${x.jumlah}</td><td class="n">${rp(x.harga_satuan)}</td><td>${badge(x.status)}${x.dibatalkan_pada?'<br><small>dibatalkan '+esc(x.dibatalkan_pada)+(x.alasan_batal?': '+esc(x.alasan_batal):'')+'</small>':''}</td><td>${esc(x.kasir)}</td></tr>`).join('')||'<tr><td colspan="5" class="kosong">Belum pernah terjual.</td></tr>'}</tbody></table></div>`;
+  $('#dlg').showModal();
+}
+
+/* ---- Transaksi ---- */
+async function muatTransaksi(){
+  const r=await api('GET','/transaksi');if(!r.ok)return;
+  $('#t-body').innerHTML=r.d.data.map(t=>`<tr><td>#${t.id}</td><td>${esc(t.waktu)}</td><td>${esc(t.kasir)}</td><td class="n">${rp(t.total)}</td><td>${badge(t.status)}</td>
+    <td style="white-space:nowrap"><button data-detail="${t.id}">Lihat</button> <button data-batal="${t.id}" ${t.status==='dibatalkan'?'disabled':''}>Batalkan</button></td></tr>`).join('')||'<tr><td colspan="6" class="kosong">Belum ada transaksi.</td></tr>';
+}
+async function detail(id){
+  const r=await api('GET','/transaksi/'+id);if(!r.ok)return;const t=r.d.data;
+  $('#dlg-isi').innerHTML=`<h2>Transaksi #${t.id} ${badge(t.status)}</h2><p>${esc(t.waktu)} oleh ${esc(t.kasir)}${t.dibatalkan_pada?'<br>Dibatalkan '+esc(t.dibatalkan_pada)+' oleh '+esc(t.dibatalkan_oleh)+(t.alasan_batal?': '+esc(t.alasan_batal):''):''}</p>
+   <table><thead><tr><th>Barang</th><th class="n">Jumlah</th><th class="n">Harga</th><th class="n">Subtotal</th></tr></thead><tbody>${t.items.map(i=>`<tr><td>${esc(i.nama)}</td><td class="n">${i.jumlah}</td><td class="n">${rp(i.harga_satuan)}</td><td class="n">${rp(i.subtotal)}</td></tr>`).join('')}</tbody></table>
+   <div class="total"><span>Total</span><span>${rp(t.total)}</span></div>`;
+  $('#dlg').showModal();
+}
+async function batalkan(id){
+  const alasan=prompt('Alasan pembatalan transaksi #'+id+' (boleh dikosongkan):');if(alasan===null)return;
+  const r=await api('POST',`/transaksi/${id}/batal`,{alasan});
+  pesan('#t-msg',r.ok?r.d.pesan:r.d.pesan,r.ok?'ok':'bad');muatTransaksi();
+}
+
+/* ---- Hampir habis ---- */
+async function muatHampir(){
+  const r=await api('GET','/barang/hampir-habis');if(!r.ok)return;
+  $('#h-body').innerHTML=r.d.data.map(b=>`<tr><td>${esc(b.nama)}</td><td>${esc(b.kategori)}</td><td class="n">${b.stok}</td><td class="n">${b.stok_minimum}</td><td>${badge(b.status)}</td></tr>`).join('')||'<tr><td colspan="5" class="kosong">Semua barang stoknya masih aman.</td></tr>';
+}
+
+/* ---- Klik & ubah jumlah (delegasi) ---- */
+document.addEventListener('click',e=>{
+  const d=e.target.dataset;if(!d)return;
+  if(d.add)tambahCart(JSON.parse(d.add));
+  else if(d.rm!==undefined){cart.splice(+d.rm,1);renderCart()}
+  else if(e.target.id==='a-pakai'){cart=saran.map(s=>({id:s.barang_id,nama:s.nama,harga:s.harga,stok:s.stok,jumlah:s.jumlah}));renderCart();pesan('#c-msg','Saran AI dimasukkan. Kamu masih bisa mengubah jumlah atau menghapus barang.','info')}
+  else if(d.edit){const b=JSON.parse(d.edit);$('#b-id').value=b.id;$('#b-nama').value=b.nama;$('#b-kat').value=b.kategori;$('#b-harga').value=b.harga;$('#b-stok').value=b.stok;$('#b-min').value=b.stok_minimum;$('#b-judul').textContent='Ubah barang';scrollTo(0,0)}
+  else if(d.riwayat)riwayat(d.riwayat);
+  else if(d.detail)detail(d.detail);
+  else if(d.batal)batalkan(d.batal);
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset.qty===undefined)return;
+  const c=cart[+e.target.dataset.qty];c.jumlah=Math.max(1,Math.min(c.stok,parseInt(e.target.value,10)||1));renderCart();
+});
+
+/* ---- Mulai ---- */
+(async()=>{
+  if(token){const r=await api('GET','/me');if(r.ok)return masuk(r.d.pengguna)}
+  tampil('login');
+})();
+</script>
+</body>
+</html>
